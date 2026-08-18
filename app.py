@@ -48,19 +48,33 @@ def get_info(url):
         return y.extract_info(url,download=False)
 
 def download_source(url, work):
-    out=str(work/"source.%(ext)s")
-    opts={
-        "format":"bv*[height<=1080]+ba/b[height<=1080]/b",
-        "outtmpl":out,
-        "merge_output_format":"mp4",
-        "noplaylist":True,
-        "quiet":True,
-        "no_warnings":True
+    out = str(work / "source.%(ext)s")
+
+    opts = {
+        "format": "bv*[height<=720]+ba/b[height<=720]/b",
+        "outtmpl": out,
+        "merge_output_format": "mp4",
+        "noplaylist": True,
+        "quiet": False,
+        "no_warnings": False,
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["web_embedded"]
+            }
+        }
     }
+
     with yt_dlp.YoutubeDL(opts) as y:
         y.download([url])
-    candidates=list(work.glob("source.*"))
-    if not candidates: raise RuntimeError("Video tidak ditemukan setelah proses download.")
+
+    candidates = [
+        p for p in work.glob("source.*")
+        if p.suffix.lower() in [".mp4", ".mkv", ".webm", ".mov"]
+    ]
+
+    if not candidates:
+        raise RuntimeError("Video tidak ditemukan setelah proses download.")
+
     return candidates[0]
 
 def subtitles(url,work):
