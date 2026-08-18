@@ -51,7 +51,7 @@ def download_source(url, work):
     out = str(work / "source.%(ext)s")
 
     opts = {
-        "format": "bv*[height<=720]+ba/b[height<=720]/b",
+        "format": "best[height<=720]/best",
         "outtmpl": out,
         "merge_output_format": "mp4",
         "noplaylist": True,
@@ -59,7 +59,7 @@ def download_source(url, work):
         "no_warnings": False,
         "extractor_args": {
             "youtube": {
-                "player_client": ["web_embedded"]
+                "player_client": ["default", "web_embedded"]
             }
         }
     }
